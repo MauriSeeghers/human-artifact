@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dependency Stack: Eras of Infrastructure</title>
+    <style>
+        /* Base Variables (Defaults to Present) */
+        :root {
+            --bg-main: #0f172a;
+            --bg-panel: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border-style: 1px solid #334155;
+            --font-family: 'Segoe UI', system-ui, sans-serif;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+            --radius: 12px;
+            --transition-speed: 0.5s;
+        }
+
+        /* Era 1: 1950s (Mainframe / Radar / CRT) */
+        [data-theme="1950s"] {
+            --bg-main: #051005;
+            --bg-panel: #0a200a;
+            --text-main: #33ff33;
+            --text-muted: #1f8a1f;
+            --accent: #33ff33;
+            --border-style: 2px solid #33ff33;
+            --font-family: 'Courier New', Courier, monospace;
+            --shadow: 0 0 20px rgba(51, 255, 51, 0.2);
+            --radius: 0px;
+        }
+
+        /* Era 2: 1980s (MS-DOS / Early Terminal) */
+        [data-theme="1980s"] {
+            --bg-main: #0000aa;
+            --bg-panel: #0000aa;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --accent: #ffff55;
+            --border-style: 4px double #ffffff;
+            --font-family: 'Lucida Console', Monaco, monospace;
+            --shadow: none;
+            --radius: 0px;
+        }
+
+        /* Era 3: 2000s (Web 2.0 / Frutiger Aero / Glossy) */
+        [data-theme="2000s"] {
+            --bg-main: #e0f0ff;
+            --bg-panel: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --accent: #0066cc;
+            --border-style: 1px solid #99c0e5;
+            --font-family: 'Trebuchet MS', Arial, sans-serif;
+            --shadow: 0 4px 10px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+
+        /* Era 4: Present (Modern Dark Mode / Cloud) */
+        [data-theme="present"] {
+            --bg-main: #0B1120;
+            --bg-panel: #162032;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --accent: #818CF8;
+            --border-style: 1px solid #334155;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+            --shadow: 0 8px 30px rgba(0,0,0,0.4);
+            --radius: 16px;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+            transition: color var(--transition-speed);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .layout-grid {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        /* Timeline Navigation */
+        .timeline {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-width: 250px;
+        }
+
+        .timeline-btn {
+            background-color: var(--bg-panel);
+            color: var(--text-main);
+            border: var(--border-style);
+            border-radius: var(--radius);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            opacity: 0.6;
+        }
+
+        .timeline-btn:hover {
+            opacity: 0.9;
+            transform: translateX(5px);
+        }
+
+        .timeline-btn.active {
+            opacity: 1;
+            border-color: var(--accent);
+            box-shadow: inset 4px 0 0 var(--accent);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-year {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+            font-weight: bold;
+        }
+
+        /* Display Screen */
+        .display-screen {
+            flex: 2;
+            background-color: var(--bg-panel);
+            border: var(--border-style);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            transition: all var(--transition-speed);
+        }
+
+        #screen-title {
+            font-size: 1.5rem;
+            margin-top: 0;
+            color: var(--accent);
+            border-bottom: var(--border-style);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #screen-content {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .insight-box {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(128, 128, 128, 0.1);
+            border-left: 4px solid var(--accent);
+        }
+
+        .insight-box strong {
+            color: var(--accent);
+        }
+
+        /* Citations */
+        .citations {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: var(--border-style);
+            padding-top: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .layout-grid {
+                flex-direction: column;
+            }
+            .timeline {
+                flex-direction: row;
+                flex-wrap: wrap;
+                width: 100%;
+            }
+            .timeline-btn {
+                flex: 1 1 45%;
+                text-align: center;
+                padding: 0.75rem;
+            }
+            .timeline-btn:hover {
+                transform: translateY(-3px);
+            }
+            .timeline-btn.active {
+                box-shadow: inset 0 4px 0 var(--accent);
+            }
+        }
+    </style>
+</head>
+<body data-theme="1950s">
+
+    <div class="container">
+        <header>
+            <h1>The Dependency Stack</h1>
+            <p class="subtitle">Technology doesn't emerge in a vacuum. Select an era to see how cumulative infrastructure enables modern platforms.</p>
+        </header>
+
+        <div class="layout-grid">
+            <!-- Navigation -->
+            <nav class="timeline">
+                <button class="timeline-btn active" onclick="updateScreen('1950s', this)">
+                    <span class="btn-year">1948 - 1950s</span>
+                    Physical Layer
+                </button>
+                <button class="timeline-btn" onclick="updateScreen('1980s', this)">
+                    <span class="btn-year">1970 - 1980s</span>
+                    Network Layer
+                </button>
+                <button class="timeline-btn" onclick="updateScreen('2000s', this)">
+                    <span class="btn-year">1998 - 2000s</span>
+                    Virtualization
+                </button>
+                <button class="timeline-btn" onclick="updateScreen('present', this)">
+                    <span class="btn-year">2013 - Present</span>
+                    Containerization
+                </button>
+            </nav>
+
+            <!-- Main Display Area -->
+            <main class="display-screen">
+                <h2 id="screen-title">1. The Physical Layer & Bits</h2>
+                <div id="screen-content">
+                    <p>Before software could thrive, the physical realities of data had to be conquered. Claude Shannon proved that all information could be converted to binary digits (bits). Simultaneously, the invention of the transistor replaced massive, fragile vacuum tubes.</p>
+                    <div class="insight-box">
+                        <strong>The Ghostly Presence:</strong> This established the bare-metal foundation of computing. Without these microscopic physical gates, no code can execute.
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div class="citations">
+            <p><strong>Sources:</strong> Suleyman, M. (2023). <em>The Coming Wave</em> (Chapter 2 & 3). | IDH 3034 Module 3.</p>
+        </div>
+    </div>
+
+    <script>
+        // Data for each era
+        const eraData = {
+            '1950s': {
+                title: "1. The Physical Layer & Bits",
+                content: `
+                    <p>Before software could thrive, the physical realities of data had to be conquered. Claude Shannon proved that all information could be converted to binary digits (bits). Simultaneously, the invention of the solid-state transistor replaced massive, fragile vacuum tubes.</p>
+                    <div class="insight-box">
+                        <strong>The Enabler:</strong> This established the bare-metal foundation of computing. Without these microscopic physical gates, no code can execute. It made local storage and processing viable.
+                    </div>
+                `
+            },
+            '1980s': {
+                title: "2. Decentralized Routing (TCP/IP)",
+                content: `
+                    <p>Isolated machines hold limited value. The TCP/IP protocol suite established a universal language for packet switching. Instead of a centralized operator connecting two nodes, data is shattered into packets that find their own independent paths across the globe.</p>
+                    <div class="insight-box">
+                        <strong>The Enabler:</strong> It abstracted the physical cables. Applications no longer needed to know <em>how</em> data traveled across network infrastructure, only that the network would deliver it reliably.
+                    </div>
+                `
+            },
+            '2000s': {
+                title: "3. Hardware Virtualization",
+                content: `
+                    <p>Bare-metal servers (like heavy PowerEdge racks) are incredibly powerful but inefficient if they only run one operating system. Hypervisors emerged to abstract the OS from the hardware, allowing multiple isolated virtual machines to run on a single physical host alongside active directories and storage controllers.</p>
+                    <div class="insight-box">
+                        <strong>The Enabler:</strong> Birthed "The Cloud." Compute power became a liquid resource that could be partitioned, maximizing RAID storage and processing efficiency.
+                    </div>
+                `
+            },
+            'present': {
+                title: "4. Containerization & Microservices",
+                content: `
+                    <p>Virtual Machines were still too heavy for rapid deployment. Containerization (e.g., Docker running on Ubuntu) stripped apps down to their bare dependencies, allowing them to spin up in milliseconds. This lightweight environment allows modern streaming setups, IPTV management, and massive AI pipelines to run seamlessly.</p>
+                    <div class="insight-box">
+                        <strong>The Result:</strong> The "magic" of modern tech is entirely dependent on the cumulative culture of the three eras beneath it. We interact with the top layer, oblivious to the stack.
+                    </div>
+                `
+            }
+        };
+
+        function updateScreen(eraKey, btnElement) {
+            // 1. Update the Theme
+            document.body.setAttribute('data-theme', eraKey);
+
+            // 2. Update Active Button State
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            btnElement.classList.add('active');
+
+            // 3. Update the Content with a slight fade effect
+            const screenTitle = document.getElementById('screen-title');
+            const screenContent = document.getElementById('screen-content');
+            const displayScreen = document.querySelector('.display-screen');
+
+            // Fade out
+            displayScreen.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                // Swap content
+                screenTitle.innerHTML = eraData[eraKey].title;
+                screenContent.innerHTML = eraData[eraKey].content;
+                // Fade in
+                displayScreen.style.opacity = '1';
+            }, 200);
+        }
+    </script>
+</body>
+</html>
